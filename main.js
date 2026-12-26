@@ -481,6 +481,13 @@ function start(T) {
   };
   addEventListener('resize', resize); resize();
 
+  // On phones the wafer starts just below the opening text, whatever the screen height
+  const heroTxt = document.querySelector('.hero .txt');
+  const waferDrop = () => {
+    const radius = 2.15 * 1.45 * fit * H / 5.04;
+    return (heroTxt.offsetTop + heroTxt.offsetHeight + radius) / H - .5;
+  };
+
   const ptr = { x: 0, y: 0 }, soft = { x: 0, y: 0 }, spin = { x: 0, y: 0, vx: 0, vy: 0 };
   addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
   let drag = null;
@@ -504,7 +511,7 @@ function start(T) {
     soft.x += (ptr.x - soft.x) * ease; soft.y += (ptr.y - soft.y) * ease;
 
     const hero = S.zone === 'wafer', hp = clamp(scrollY / H);
-    const tx = mobile ? 0 : hero ? .25 : .23, ty = mobile ? (hero ? .34 : -.2) : 0;
+    const tx = mobile ? 0 : hero ? .25 : .23, ty = mobile ? (hero ? waferDrop() : -.2) : 0;
     if (ox === null) { ox = tx; oy = ty; }
     ox += (tx - ox) * ease; oy += (ty - oy) * ease;
     camera.setViewOffset(W, H, -ox * W, -oy * H, W, H);
