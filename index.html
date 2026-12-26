@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mitwa Goswami, hardware engineer</title>
+<meta name="claude:search" content="Personal portfolio website of an electrical engineering student who designs chips, FPGA systems and circuit boards. Visitors scroll through interactive 3D scenes: an iridescent silicon wafer, a transistor array, an image filter they can draw on, a neural network, a circuit board and an industrial network under attack.">
+<meta name="description" content="Mitwa Goswami designs hardware, from single transistors to finished boards. Electrical engineering at IIT Gandhinagar.">
+<meta property="og:title" content="Mitwa Goswami, hardware engineer">
+<meta property="og:description" content="Chips, FPGAs and boards, shown as interactive 3D scenes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2326103d'/%3E%3Cpath d='M8 23V10l8 8 8-8v13' fill='none' stroke='%23ffc21a' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Hanken+Grotesk:wght@400;500;650&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-zone="wafer">
+<a class="skip" href="#projects">Skip to projects</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header>
+  <a class="me" href="#top">Mitwa Goswami</a>
+  <nav aria-label="Main">
+    <a href="#projects">Projects</a>
+    <a href="#recognition">Recognition</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<section class="scene hero" data-zone="wafer">
+  <div class="txt">
+    <h1>Mitwa Goswami</h1>
+    <p class="lead">I design hardware, from single transistors to finished circuit boards.</p>
+    <p>Third-year electrical engineering undergraduate at IIT Gandhinagar, working on compute-in-memory, FPGA accelerators and embedded security.</p>
+    <p class="links">
+      <a class="btn" href="#projects">See the projects</a>
+      <a href="https://github.com/mitwagoswami">GitHub</a>
+      <a href="https://www.linkedin.com/in/mitwa-goswami-72b36b326">LinkedIn</a>
+    </p>
+  </div>
+  <p class="hint">Drag the wafer to turn it</p>
+</section>
+
+<div id="projects">
+
+<section class="scene" data-zone="ntt" id="hrcim-ntt">
+  <div class="txt">
+    <h2>A post-quantum multiplier built inside memory</h2>
+    <p class="meta">HRCIM-NTT, with Prof. Joycee Mekie, Aug to Nov 2026</p>
+    <p>Kyber, the encryption standard built to survive quantum computers, spends much of its time on one small operation called a butterfly. I designed a circuit that computes it inside the memory array, in 28 nm CMOS.</p>
+    <dl class="nums">
+      <div><dt>per butterfly</dt><dd>66.8 ns</dd></div>
+      <div><dt>energy</dt><dd>37 pJ</dd></div>
+      <div><dt>core area</dt><dd>271 µm²</dd></div>
+    </dl>
+    <div class="demo">
+      <button id="runNtt" type="button">Run a butterfly</button>
+      <p id="nttOut" class="out" role="status">Picks random inputs and works through 16 cycles.</p>
+    </div>
+    <details><summary>Engineering details</summary><ul>
+      <li>Carry-free modular multiplication with minimally redundant radix-4 digits, Booth recoding and on-the-fly reduction. The critical path is one adder cell (1.33 ns), whatever the operand width.</li>
+      <li>Two-stage systolic pipeline with no stall cycles: a new butterfly every 8 cycles in steady state at 240 MHz.</li>
+      <li>Checked against a software golden model on 50 of 50 randomized Kyber vectors, with exhaustive truth-table tests of the leaf cells.</li>
+      <li>Against a 45 nm reference: 1.6× lower latency, 2.6× lower dynamic power, 2.3× smaller core area. Cross-node, 4.2× lower latency than MeNTT and 2.9× lower than BP-NTT.</li>
+    </ul></details>
+    <p class="note">The model has 2,522 transistors, the same count as the design. Their placement is illustrative.</p>
+  </div>
+</section>
+
+<section class="scene" data-zone="conv" id="image-processing">
+  <div class="txt">
+    <h2>Image filters that run in FPGA fabric</h2>
+    <p class="meta">With Prof. Joycee Mekie, Dec 2025</p>
+    <p>A parameterized Verilog convolution core slides a small window over an image and writes out a filtered one. Draw below, pick a filter, and watch the window scan your drawing.</p>
+    <div class="demo pad">
+      <canvas id="pad" width="196" height="196" role="img" aria-label="Drawing pad for the image filter"></canvas>
+      <div>
+        <div class="seg" id="kernels" role="group" aria-label="Filter">
+          <button type="button" aria-pressed="false" data-k="smooth">Smooth</button>
+          <button type="button" aria-pressed="false" data-k="sharp">Sharpen</button>
+          <button type="button" aria-pressed="true" data-k="edge">Find edges</button>
+        </div>
+        <button type="button" id="clearPad" class="quiet">Clear drawing</button>
+      </div>
+    </div>
+    <details><summary>Engineering details</summary><ul>
+      <li>FSM-driven convolution IP with a top-level BRAM access controller, using 5.92% of LUTs and 25% of BRAM on the target FPGA.</li>
+      <li>9600-baud UART link and a Python host wrapper stream images to and from the board with no manual steps.</li>
+      <li>Matches the Python reference pipeline to an NMSE of 10⁻⁷.</li>
+    </ul></details>
+    <p><a href="https://github.com/mitwagoswami/Image-Processing-System">Code on GitHub</a></p>
+  </div>
+</section>
+
+<section class="scene" data-zone="net" id="cnn-accelerator">
+  <div class="txt">
+    <h2>A neural network with no processor underneath</h2>
+    <p class="meta">With Prof. Joycee Mekie, Dec 2025 to present</p>
+    <p>I wrote and verified the RTL for a neural network that reads handwritten digits entirely in hardware, on three FPGA boards.</p>
+    <dl class="nums">
+      <div><dt>MNIST accuracy, end to end on hardware</dt><dd>96.91%</dd></div>
+    </dl>
+    <p>Next is a convolutional version on the ZYNQ-7000, paired with a custom board of arithmetic units.</p>
+    <details><summary>Engineering details</summary><ul>
+      <li>Fully connected network prototyped on Basys 3, Nexys 4 DDR and ZYNQ-7000 SoC.</li>
+      <li>RTL design, debug, FPGA prototyping and verification.</li>
+      <li>The CNN pipeline is a hardware/software co-design aimed at secure IoT devices.</li>
+    </ul></details>
+    <p><a href="https://github.com/mitwagoswami/Image-Classification-by-FCNN">Code on GitHub</a></p>
+    <p class="note">The first layer shows whatever you drew in the filter above. Layer sizes are simplified.</p>
+  </div>
+</section>
+
+<section class="scene" data-zone="board" id="xterra">
+  <div class="txt">
+    <h2>One board that watches a whole robot</h2>
+    <p class="meta">xTerra, Inter IIT Tech Meet 15.0, Nov to Dec 2026</p>
+    <p>xTerra measures a robot’s power path, temperatures and data buses independently of the robot, and streams everything to a laptop. I led IIT Gandhinagar’s embedded team on it.</p>
+    <div class="demo">
+      <div class="seg" id="parts" role="group" aria-label="Part of the board">
+        <button type="button" aria-pressed="true" data-p="power">Power</button>
+        <button type="button" aria-pressed="false" data-p="temp">Temperature</button>
+        <button type="button" aria-pressed="false" data-p="can">CAN FD</button>
+        <button type="button" aria-pressed="false" data-p="cpu">Processor</button>
+        <button type="button" aria-pressed="false" data-p="link">USB and Ethernet</button>
+      </div>
+      <p id="partOut" class="out" role="status"></p>
+    </div>
+    <details><summary>Engineering details</summary><ul>
+      <li>Isolated current chain: 400 µΩ Kelvin shunt, INA241A2, AMC1311B, THS4551, ADS9224R, resolving 9.3 mA per LSB. It captures 1,500 samples per channel during a 1 ms, 150 A burst.</li>
+      <li>ADC interface timing closed by hand, leaving 44 ns of slack at 1.5 MSPS even with a 20% slower strobe. SPI4 and SPI2 run as DMA slaves clocked by the ADC.</li>
+      <li>A second, independent sigma-delta path from the same shunt cross-checks the first.</li>
+      <li>Duty-cycled thermistor bias cuts self-heating from 0.55 to 0.13 °C.</li>
+      <li>CAN termination is off by default, because a third terminator would pull the robot’s bus down to 40 Ω.</li>
+    </ul></details>
+    <p class="note">The 3D board is a simplified model, not the production layout.</p>
+  </div>
+</section>
+
+<section class="scene" data-zone="plant" id="trustgate">
+  <div class="txt">
+    <h2>A guard for factory networks</h2>
+    <p class="meta">TrustGate, Intel Embedded System Design Contest, Feb to Jul 2026</p>
+    <p>TrustGate listens to industrial network traffic and compares it with how the plant should physically behave. When the two disagree, it raises an alarm. It runs offline on one small Intel board.</p>
+    <dl class="nums">
+      <div><dt>AUC on known attacks</dt><dd>0.962</dd></div>
+      <div><dt>false alarms</dt><dd>2.97%</dd></div>
+      <div><dt>average latency</dt><dd>1.088 ms</dd></div>
+    </dl>
+    <div class="demo">
+      <button type="button" id="attack">Inject an attack</button>
+      <p id="attackOut" class="out" role="status">Six plant stages, all reporting normally.</p>
+    </div>
+    <details><summary>Engineering details</summary><ul>
+      <li>Passive monitor on raw AF_PACKET sockets decodes live Modbus/TCP into 19 behavioral features every 0.5 s.</li>
+      <li>Dual-stream BiLSTM with cross-attention fuses network telemetry with a 71-dimensional sensor state from a six-stage digital twin. It beat Isolation Forest, One-Class SVM, an autoencoder and a plain BiLSTM.</li>
+      <li>FP16 OpenVINO deployment on an Intel DK-2500 reaches 919 inferences per second.</li>
+      <li>TPM 2.0 boot attestation, IMA runtime integrity checks, and a hardware watchdog that recovers a crashed service within 15 s.</li>
+    </ul></details>
+    <p class="row"><a href="https://github.com/mitwagoswami/Security-on-Hardware">Code on GitHub</a>
+      <a href="https://drive.google.com/file/d/1P2iTVDbAKrzDr-HNSITLMUV8w2d-_pbb/view?usp=sharing">Read the report</a></p>
+    <p class="note">The 3D plant is an illustration, not a live run of the model.</p>
+  </div>
+</section>
+</div>
+
+<section class="flat gold" id="recognition">
+  <div class="wrap two">
+    <div>
+      <h2>Second place among 230 teams, in Shanghai</h2>
+      <p class="lead">TrustGate represented India and IIT Gandhinagar at the Embedded Cup, the Electronic System Design Contest hosted by Shanghai Jiao Tong University and co-organized by Intel.</p>
+      <p>Teams came from 120 universities. I travelled to China to present and defend the project.</p>
+      <p><a href="https://drive.google.com/file/d/1MBXMGXLWxir81wHOE1JHKHAriwBXTttl/view?usp=sharing">View the certificate</a></p>
+    </div>
+    <figure>
+      <div id="teams" aria-hidden="true"></div>
+      <figcaption>Each die is one team. The violet one is ours.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap three">
+    <div><h3>Samsung Fellow, ISWDP</h3><p>Among the top performers nationwide in the India Semiconductor Workforce Development Programme, run by IISc and Synopsys.</p></div>
+    <div><h3>Embedded systems lead</h3><p>Led IIT Gandhinagar’s embedded team at Inter IIT Tech Meet 15.0: architecture, components, PCB and firmware.</p></div>
+    <div><h3>Stripo lead, Amalthea</h3><p>Ran workshops, designed logos and promotional artwork, and managed the T-shirt design with the digital marketing team.</p></div>
+  </div>
+</section>
+
+<section class="flat white" id="skills">
+  <div class="wrap">
+    <h2>What I work with</h2>
+    <dl class="skills">
+      <div><dt>Digital design and verification</dt><dd>Verilog, RTL design, FSMs, pipelines, systolic arrays, self-checking testbenches, golden-model verification, FPGA prototyping, transistor-level CMOS, timing analysis, PPA optimization</dd></div>
+      <div><dt>Architecture and embedded</dt><dd>Arm Cortex-M4 and M7, Arm assembly, compute-in-memory, hardware accelerators, DMA, bare-metal C, embedded Linux, TPM 2.0, edge AI inference</dd></div>
+      <div><dt>Languages</dt><dd>Verilog, C, Embedded C, Python, Bash, Assembly</dd></div>
+      <div><dt>Protocols</dt><dd>UART, SPI, I2C, CAN FD, USB 2.0 HS, Ethernet RMII, Modbus/TCP</dd></div>
+      <div><dt>Tools</dt><dd>Cadence Virtuoso, Xilinx Vivado, Icarus Verilog, LTspice, KiCad, OpenVINO, STM32CubeIDE, Git</dd></div>
+      <div><dt>Boards</dt><dd>ZYNQ-7000, Nexys 4 DDR, Basys 3, STM32H723, Intel DK-2500, VEGA, Raspberry Pi, and multi-layer PCBs of my own from layout to bring-up</dd></div>
+    </dl>
+    <div class="two more">
+      <div>
+        <h3>Also on GitHub</h3>
+        <ul class="plain">
+          <li><a href="https://github.com/mitwagoswami/digital-design-building-blocks">Digital design building blocks</a><br>Reusable Verilog memory and clock modules, each with a self-checking testbench.</li>
+          <li><a href="https://github.com/mitwagoswami/FPGA-Trading-Architecture-Design">FPGA trading architecture</a><br>An architecture for processing market data in hardware with low latency.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Education</h3>
+        <p>B.Tech. in Electrical Engineering, Indian Institute of Technology Gandhinagar, 2024 to present.</p>
+        <p>Coursework includes VLSI design, CMOS circuits, digital systems, semiconductor devices, analog and mixed-signal circuits, microprocessors, signal processing and control.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="flat violet" id="contact">
+  <div class="wrap">
+    <h2>Building something in silicon? Write to me.</h2>
+    <p class="mail"><a href="mailto:mitwa.goswami@iitgn.ac.in">mitwa.goswami@iitgn.ac.in</a></p>
+    <p class="links"><button type="button" id="copy">Copy email</button>
+      <a href="https://github.com/mitwagoswami">GitHub</a>
+      <a href="https://www.linkedin.com/in/mitwa-goswami-72b36b326">LinkedIn</a></p>
+    <p class="note">The colors on this page are ones silicon dioxide shows on a wafer as the film grows thicker.</p>
+  </div>
+</footer>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
